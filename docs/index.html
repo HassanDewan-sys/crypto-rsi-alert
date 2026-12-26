@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto RSI Alert — Test Panel</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.4rem;
+    }
+    .subtitle {
+      margin: 0 0 20px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 12px 0 6px 0;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row > div {
+      flex: 1;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      margin-top: 18px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+    .status {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { border-color: var(--success); color: #86efac; }
+    .status.err { border-color: var(--danger); color: #fca5a5; }
+    .status.warn { border-color: var(--warn); color: #fde68a; }
+    .status a {
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="badge">GitHub Actions Remote Trigger</div>
+      <h1>Crypto RSI Alert</h1>
+      <p class="subtitle">
+        <strong>Test Email</strong> dabane par workflow <code>test_email=true</code> ke saath chalega aur sab 10 coins ka live price aur daily RSI(14) email par bhej dega.
+      </p>
+
+      <div class="row">
+        <div>
+          <label for="owner">GitHub Username</label>
+          <input id="owner" type="text" placeholder="e.g. username">
+        </div>
+        <div>
+          <label for="repo">Repo Name</label>
+          <input id="repo" type="text" placeholder="e.g. crypto-rsi-alert">
+        </div>
+      </div>
+
+      <label for="token">GitHub Fine-Grained Token (sirf is browser mein save hoga)</label>
+      <input id="token" type="password" placeholder="github_pat_...">
+
+      <div class="btn-row">
+        <button id="saveTokenBtn" class="btn btn-secondary" type="button">Token Save</button>
+        <button id="deleteTokenBtn" class="btn btn-danger" type="button">Token Delete</button>
+      </div>
+
+      <button id="testBtn" class="btn btn-primary" type="button">Test Email</button>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <p class="hint">
+        Token permission: sirf is repo ke liye <strong>Actions: Read and write</strong>.<br>
+        Token code mein kahin save nahi hota — sirf aapke browser ke <code>localStorage</code> mein rehta hai.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "crypto_rsi_gh_token";
+    const OWNER_KEY = "crypto_rsi_gh_owner";
+    const REPO_KEY = "crypto_rsi_gh_repo";
+    const WORKFLOW_FILE = "rsi-alert.yml";
+    const BRANCH = "main";
+
+    const ownerEl = document.getElementById("owner");
+    const repoEl = document.getElementById("repo");
+    const tokenEl = document.getElementById("token");
+    const saveTokenBtn = document.getElementById("saveTokenBtn");
+    const deleteTokenBtn = document.getElementById("deleteTokenBtn");
+    const testBtn = document.getElementById("testBtn");
+    const statusEl = document.getElementById("status");
+
+    function showStatus(html, type = "warn") {
+      statusEl.innerHTML = html;
+      statusEl.className = "status show " + type;
+    }
+
+    function detectRepoFromUrl() {
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const repo = parts.length > 0 ? parts[0] : "";
+        return { owner, repo };
+      }
+      return { owner: "", repo: "" };
+    }
+
+    (function init() {
+      const detected = detectRepoFromUrl();
+      ownerEl.value = localStorage.getItem(OWNER_KEY) || detected.owner || "";
+      repoEl.value = localStorage.getItem(REPO_KEY) || detected.repo || "";
+      const savedToken = localStorage.getItem(TOKEN_KEY) || "";
+      if (savedToken) {
+        tokenEl.value = savedToken;
+      }
+    })();
+
+    saveTokenBtn.addEventListener("click", () => {
+      const t = tokenEl.value.trim();
+      const o = ownerEl.value.trim();
+      const r = repoEl.value.trim();
+      if (!t) {
+        showStatus("Pehle GitHub fine-grained token paste karein.", "err");
+        return;
+      }
+      localStorage.setItem(TOKEN_KEY, t);
+      if (o) localStorage.setItem(OWNER_KEY, o);
+      if (r) localStorage.setItem(REPO_KEY, r);
+      showStatus("Token aapke browser mein save ho gaya hai.", "ok");
+    });
+
+    deleteTokenBtn.addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      tokenEl.value = "";
+      showStatus("Token browser se delete kar diya gaya hai.", "warn");
+    });
+
+    async function sleep(ms) {
+      return new Promise((res) => setTimeout(res, ms));
+    }
+
+    async function pollRun(owner, repo, token, dispatchTimeMs) {
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+      const runsUrl = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5`;
+
+      let run = null;
+      for (let i = 0; i < 12; i++) {
+        await sleep(3000);
+        const resp = await fetch(runsUrl, { headers });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const runs = data.workflow_runs || [];
+        run = runs.find((r) => new Date(r.created_at).getTime() >= dispatchTimeMs - 10000);
+        if (run) break;
+      }
+
+      if (!run) {
+        showStatus(
+          `Run shuru ho chuka hai, lekin status abhi nazar nahi aaya. <a href="https://github.com/${owner}/${repo}/actions" target="_blank" rel="noopener">Actions page kholein</a>.`,
+          "warn"
+        );
+        return;
+      }
+
+      const runUrl = run.html_url;
+      showStatus(`Run shuru hua (status: <strong>${run.status}</strong>)...<br><a href="${runUrl}" target="_blank" rel="noopener">Run link kholein</a>`, "warn");
+
+      for (let i = 0; i < 30; i++) {
+        await sleep(4000);
+        const rResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs/${run.id}`, { headers });
+        if (!rResp.ok) continue;
+        const rData = await rResp.json();
+        if (rData.status === "completed") {
+          if (rData.conclusion === "success") {
+            showStatus(
+              `Run <strong>kamyab (success)</strong> hua! Email check karein.<br><a href="${rData.html_url}" target="_blank" rel="noopener">Run link kholein</a>`,
+              "ok"
+            );
+          } else {
+            showStatus(
+              `Run <strong>fail (${rData.conclusion})</strong> hua. Logs dekhein.<br><a href="${rData.html_url}" target="_blank" rel="noopener">Run link kholein</a>`,
+              "err"
+            );
+          }
+          return;
+        }
+        showStatus(
+          `Run chal raha hai (status: <strong>${rData.status}</strong>)...<br><a href="${rData.html_url}" target="_blank" rel="noopener">Run link kholein</a>`,
+          "warn"
+        );
+      }
+
+      showStatus(
+        `Run abhi chal raha hai. <a href="${runUrl}" target="_blank" rel="noopener">Live status dekhein</a>.`,
+        "warn"
+      );
+    }
+
+    testBtn.addEventListener("click", async () => {
+      const owner = ownerEl.value.trim();
+      const repo = repoEl.value.trim();
+      const token = tokenEl.value.trim();
+
+      if (!owner || !repo) {
+        showStatus("GitHub Username aur Repo Name zaroori hain.", "err");
+        return;
+      }
+      if (!token) {
+        showStatus("Pehle GitHub fine-grained token dalein.", "err");
+        return;
+      }
+
+      localStorage.setItem(OWNER_KEY, owner);
+      localStorage.setItem(REPO_KEY, repo);
+      localStorage.setItem(TOKEN_KEY, token);
+
+      testBtn.disabled = true;
+      showStatus("Workflow trigger kiya ja raha hai...", "warn");
+
+      try {
+        const dispatchTimeMs = Date.now();
+        const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          body: JSON.stringify({
+            ref: BRANCH,
+            inputs: { test_email: true }
+          })
+        });
+
+        if (resp.status === 204) {
+          showStatus("Run shuru hua! Status check kiya ja raha hai...", "warn");
+          await pollRun(owner, repo, token, dispatchTimeMs);
+        } else {
+          const errText = await resp.text();
+          showStatus(`Trigger fail (HTTP ${resp.status}): ${errText.slice(0, 200)}`, "err");
+        }
+      } catch (err) {
+        showStatus(`Network error: ${err.message}`, "err");
+      } finally {
+        testBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
